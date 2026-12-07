@@ -1,0 +1,316 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------
+    // Global Safety Net (Default Deny)
+    // ------------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Reusable Primitives
+    // ------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        (request.auth.token.email == 'wadata9343@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // ------------------------------------------------------------------
+    // Entity Validation Blueprints (Synced with firebase-blueprint.json)
+    // ------------------------------------------------------------------
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'email', 'emailUpdates',
+        'anonymousDefault', 'highContrast', 'language', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'displayName', 'email', 'phone', 'cityRegion', 'bio',
+        'emailUpdates', 'anonymousDefault', 'highContrast', 'language', 'createdAt', 'updatedAt'
+      ])
+      && data.uid is string && isValidId(data.uid) && data.uid == userId
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+      && (!('phone' in data) || (data.phone is string && data.phone.size() <= 32))
+      && (!('cityRegion' in data) || (data.cityRegion is string && data.cityRegion.size() <= 100))
+      && (!('bio' in data) || (data.bio is string && data.bio.size() <= 500))
+      && data.emailUpdates is bool
+      && data.anonymousDefault is bool
+      && data.highContrast is bool
+      && data.language is string && data.language.size() >= 1 && data.language.size() <= 20
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidBookmark(data, userId, bookmarkId) {
+      return data.keys().hasAll(['bookmarkId', 'userId', 'itemType', 'title', 'createdAt'])
+      && data.keys().hasOnly(['bookmarkId', 'userId', 'itemType', 'title', 'createdAt'])
+      && data.bookmarkId is string && isValidId(data.bookmarkId) && data.bookmarkId == bookmarkId
+      && data.userId is string && isValidId(data.userId) && data.userId == userId
+      && data.itemType in ['sdg16', 'peace', 'justice']
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+      && data.createdAt is timestamp;
+    }
+
+    function isValidReport(data, reportId) {
+      return data.keys().hasAll([
+        'reportId', 'reporterId', 'isAnonymous', 'category', 'title',
+        'description', 'location', 'incidentDate', 'evidenceName', 'evidenceNotes',
+        'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'reportId', 'reporterId', 'isAnonymous', 'category', 'title',
+        'description', 'location', 'incidentDate', 'evidenceName', 'evidenceNotes',
+        'status', 'createdAt', 'updatedAt'
+      ])
+      && data.reportId is string && isValidId(data.reportId) && data.reportId == reportId
+      && data.reporterId is string && isValidId(data.reporterId)
+      && data.isAnonymous is bool
+      && data.category in [
+        'Discrimination',
+        'Corruption',
+        'Human Rights Violation',
+        'Institutional Misconduct',
+        'Access to Justice Barrier',
+        'Community Safety'
+      ]
+      && data.title is string && data.title.size() >= 4 && data.title.size() <= 140
+      && data.description is string && data.description.size() >= 20 && data.description.size() <= 2500
+      && data.location is string && data.location.size() <= 160
+      && data.incidentDate is string && data.incidentDate.size() <= 32
+      && data.evidenceName is string && data.evidenceName.size() <= 180
+      && data.evidenceNotes is string && data.evidenceNotes.size() <= 500
+      && data.status in ['Submitted', 'Under Review', 'Action Taken', 'Closed']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCommunityPost(data, postId) {
+      return data.keys().hasAll([
+        'postId', 'authorId', 'authorName', 'topic', 'title',
+        'summary', 'location', 'eventDate', 'visibility', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'postId', 'authorId', 'authorName', 'topic', 'title',
+        'summary', 'location', 'eventDate', 'visibility', 'createdAt', 'updatedAt'
+      ])
+      && data.postId is string && isValidId(data.postId) && data.postId == postId
+      && data.authorId is string && isValidId(data.authorId)
+      && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+      && data.topic in ['Peacebuilding Activity', 'Educational Discussion', 'Community Initiative']
+      && data.title is string && data.title.size() >= 4 && data.title.size() <= 140
+      && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 1200
+      && data.location is string && data.location.size() <= 120
+      && data.eventDate is string && data.eventDate.size() <= 40
+      && data.visibility in ['public']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCommunityComment(data, postId, commentId) {
+      return data.keys().hasAll(['commentId', 'postId', 'authorId', 'authorName', 'body', 'createdAt'])
+      && data.keys().hasOnly(['commentId', 'postId', 'authorId', 'authorName', 'body', 'createdAt'])
+      && data.commentId is string && isValidId(data.commentId) && data.commentId == commentId
+      && data.postId is string && isValidId(data.postId) && data.postId == postId
+      && data.authorId is string && isValidId(data.authorId)
+      && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+      && data.body is string && data.body.size() >= 2 && data.body.size() <= 600
+      && data.createdAt is timestamp;
+    }
+
+    function isValidCommunityRsvp(data, postId, rsvpUserId) {
+      return data.keys().hasAll(['userId', 'postId', 'displayName', 'createdAt'])
+      && data.keys().hasOnly(['userId', 'postId', 'displayName', 'createdAt'])
+      && data.userId is string && isValidId(data.userId) && data.userId == rsvpUserId
+      && data.postId is string && isValidId(data.postId) && data.postId == postId
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+      && data.createdAt is timestamp;
+    }
+
+    // ------------------------------------------------------------------
+    // Admins (Read-only for self check; managed via Firebase Console)
+    // ------------------------------------------------------------------
+    match /admins/{adminId} {
+      allow get: if isVerified() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // User Profiles & Bookmarks (Strict PII Isolation)
+    // ------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isVerified() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && (isOwner(userId) || isAdmin())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'phone', 'cityRegion', 'bio',
+          'emailUpdates', 'anonymousDefault', 'highContrast', 'language', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      match /bookmarks/{bookmarkId} {
+        allow get: if isVerified() && isValidId(userId) && isValidId(bookmarkId) && isOwner(userId);
+        allow list: if isVerified() && isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(bookmarkId)
+          && isOwner(userId)
+          && isValidBookmark(incoming(), userId, bookmarkId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isVerified() && isValidId(userId) && isValidId(bookmarkId) && isOwner(userId);
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // Injustice Reports (Confidential Reporter / Admin Access)
+    // ------------------------------------------------------------------
+    match /reports/{reportId} {
+      allow get: if isVerified()
+        && isValidId(reportId)
+        && (existing().reporterId == request.auth.uid || isAdmin());
+      allow list: if isVerified()
+        && (resource.data.reporterId == request.auth.uid || isAdmin());
+      allow create: if isVerified()
+        && isValidId(reportId)
+        && isValidReport(incoming(), reportId)
+        && incoming().reporterId == request.auth.uid
+        && incoming().status == 'Submitted'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(reportId)
+        && isValidReport(incoming(), reportId)
+        && incoming().reporterId == existing().reporterId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          || (
+            existing().reporterId == request.auth.uid
+            && existing().status == 'Submitted'
+            && incoming().status == 'Submitted'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'isAnonymous', 'category', 'title', 'description',
+              'location', 'incidentDate', 'evidenceName', 'evidenceNotes', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerified()
+        && isValidId(reportId)
+        && (existing().reporterId == request.auth.uid || isAdmin());
+    }
+
+    // ------------------------------------------------------------------
+    // Community Engagement Posts, Comments & RSVPs
+    // ------------------------------------------------------------------
+    match /communityPosts/{postId} {
+      allow get: if isSignedIn() && isValidId(postId) && existing().visibility == 'public';
+      allow list: if isSignedIn() && resource.data.visibility == 'public';
+      allow create: if isVerified()
+        && isValidId(postId)
+        && isValidCommunityPost(incoming(), postId)
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(postId)
+        && isValidCommunityPost(incoming(), postId)
+        && (existing().authorId == request.auth.uid || isAdmin())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'authorName', 'topic', 'title', 'summary', 'location', 'eventDate', 'updatedAt'
+        ]);
+      allow delete: if isVerified()
+        && isValidId(postId)
+        && (existing().authorId == request.auth.uid || isAdmin());
+
+      match /comments/{commentId} {
+        allow get: if isSignedIn()
+          && isValidId(postId)
+          && isValidId(commentId)
+          && get(/databases/$(database)/documents/communityPosts/$(postId)).data.visibility == 'public';
+        allow list: if isSignedIn()
+          && resource.data.postId == postId
+          && get(/databases/$(database)/documents/communityPosts/$(postId)).data.visibility == 'public';
+        allow create: if isVerified()
+          && isValidId(postId)
+          && isValidId(commentId)
+          && isValidCommunityComment(incoming(), postId, commentId)
+          && incoming().authorId == request.auth.uid
+          && incoming().createdAt == request.time
+          && get(/databases/$(database)/documents/communityPosts/$(postId)).data.visibility == 'public';
+        allow update: if false;
+        allow delete: if isVerified()
+          && isValidId(postId)
+          && isValidId(commentId)
+          && (existing().authorId == request.auth.uid || isAdmin());
+      }
+
+      match /rsvps/{rsvpUserId} {
+        allow get: if isSignedIn()
+          && isValidId(postId)
+          && isValidId(rsvpUserId)
+          && (isOwner(rsvpUserId) || isAdmin());
+        allow list: if isSignedIn()
+          && resource.data.postId == postId
+          && (resource.data.userId == request.auth.uid || isAdmin());
+        allow create: if isVerified()
+          && isValidId(postId)
+          && isValidId(rsvpUserId)
+          && isOwner(rsvpUserId)
+          && isValidCommunityRsvp(incoming(), postId, rsvpUserId)
+          && incoming().createdAt == request.time
+          && get(/databases/$(database)/documents/communityPosts/$(postId)).data.visibility == 'public';
+        allow update: if false;
+        allow delete: if isVerified()
+          && isValidId(postId)
+          && isValidId(rsvpUserId)
+          && (isOwner(rsvpUserId) || isAdmin());
+      }
+    }
+  }
+}

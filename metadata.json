@@ -1,0 +1,6 @@
+{
+  "name": "Justice Connect",
+  "description": "A civic platform inspired by UN SDG 16 promoting peace, justice, human rights awareness, confidential injustice reporting, and community participation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
