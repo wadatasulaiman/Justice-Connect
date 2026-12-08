@@ -109,21 +109,18 @@ export function LearnScreen({
   return (
     <div className="space-y-5 pb-6">
       {/* Top Figma Blue Atmospheric Header */}
-      <section className="bg-gradient-to-br from-[#00689D] via-[#1B7CB2] to-[#3B93C6] text-white rounded-b-[28px] lg:rounded-3xl px-5 pt-4 pb-7 sm:px-7 relative overflow-hidden">
-        <div className="flex items-center justify-between mb-5 relative z-10">
+      <section className="bg-gradient-to-br from-[#00689D] via-[#1B7CB2] to-[#3B93C6] text-white rounded-b-[28px] md:rounded-3xl px-4 pt-4 pb-7 sm:px-7 relative overflow-hidden">
+        <div className="flex items-center justify-between mb-5 relative z-10 md:hidden">
           <button
             type="button"
             onClick={onOpenDrawer}
             aria-label="Open menu"
-            className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center rounded-xl hover:bg-white/15 lg:hidden"
+            className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center rounded-xl hover:bg-white/15"
           >
             <Menu className="w-7 h-7" />
           </button>
-          <span className="hidden lg:inline text-xs font-semibold text-blue-100">
-            SDG 16 Learning Center
-          </span>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={onOpenNotifications}
@@ -139,7 +136,7 @@ export function LearnScreen({
               type="button"
               onClick={() => onNavigate({ type: 'tab', tab: 'profile' })}
               aria-label="Open profile"
-              className="w-11 h-11 rounded-full border-2 border-white/80 overflow-hidden bg-white text-[#00689D] font-display text-sm font-bold flex items-center justify-center shrink-0"
+              className="w-10 h-10 rounded-full border-2 border-white/80 overflow-hidden bg-white text-[#00689D] font-display text-xs font-bold flex items-center justify-center shrink-0"
             >
               {photoUrl ? (
                 <img
@@ -155,21 +152,23 @@ export function LearnScreen({
           </div>
         </div>
 
-        <div className="relative z-10 pr-24">
-          <h1 className="font-display text-4xl font-bold tracking-tight mb-2">Learn</h1>
-          <p className="text-base text-blue-50 leading-snug max-w-sm">
+        <div className="relative z-10 pr-20 sm:pr-28 md:py-2">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-2">
+            Learn
+          </h1>
+          <p className="text-sm sm:text-base text-blue-50 leading-snug max-w-md">
             Explore Knowledge on SDG 16 and peace building.
           </p>
         </div>
 
-        <div className="absolute right-3 bottom-3 pointer-events-none">
-          <FlyingDoveEmblem className="w-28 h-24" tone="soft" />
+        <div className="absolute right-3 bottom-2 pointer-events-none">
+          <FlyingDoveEmblem className="w-24 h-20 sm:w-28 sm:h-24" tone="soft" />
         </div>
       </section>
 
-      <div className="px-4 lg:px-0 space-y-6">
+      <div className="px-3.5 sm:px-6 md:px-0 space-y-6">
         {/* Search Input */}
-        <div className="relative">
+        <div className="relative max-w-2xl">
           <Search className="w-5 h-5 text-slate-700 absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="search"
@@ -191,7 +190,7 @@ export function LearnScreen({
                 No topics matched &ldquo;{search}&rdquo;. Try &ldquo;peace&rdquo;, &ldquo;rights&rdquo;, or &ldquo;legal&rdquo;.
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {matchedTargets.map((t) => (
                   <button
                     key={t.id}
@@ -230,21 +229,23 @@ export function LearnScreen({
           </section>
         ) : (
           <>
-            {/* Learning Topics Grid */}
+            {/* Learning Topics Grid: 1-col on narrow mobile, 2-col on Tablet, 4-col on wide Desktop or balanced 2x2 */}
             <section>
               <div className="flex items-center justify-between mb-3.5">
-                <h2 className="font-display text-xl font-bold text-slate-950">Learning Topics</h2>
+                <h2 className="font-display text-lg sm:text-xl font-bold text-slate-950">
+                  Learning Topics
+                </h2>
                 <button
                   type="button"
                   onClick={() => onNavigate({ type: 'sdg16' })}
-                  className="min-h-[38px] px-2 inline-flex items-center gap-1 text-xs font-bold text-[#00689D] hover:underline"
+                  className="min-h-[38px] px-2 inline-flex items-center gap-1 text-xs font-bold text-[#00689D] hover:underline whitespace-nowrap"
                 >
                   See All
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 {topics.map((topic) => {
                   const Icon = topic.icon;
                   return (
@@ -255,9 +256,9 @@ export function LearnScreen({
                       className="bg-[#E8F1FA] hover:bg-[#DCEAF8] rounded-2xl p-4 text-left transition-colors flex flex-col justify-between min-h-[124px]"
                     >
                       <div className="flex items-center justify-between gap-2 w-full">
-                        <div className="flex items-center gap-3">
-                          <Icon className="w-10 h-10 text-[#00689D] shrink-0 stroke-[2]" />
-                          <span className="font-display text-base font-bold text-[#0B2D52] leading-tight whitespace-pre-line">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <Icon className="w-9 h-9 text-[#00689D] shrink-0 stroke-[2]" />
+                          <span className="font-display text-sm sm:text-base font-bold text-[#0B2D52] leading-tight whitespace-pre-line">
                             {topic.title}
                           </span>
                         </div>
@@ -276,16 +277,16 @@ export function LearnScreen({
             <button
               type="button"
               onClick={() => onNavigate({ type: 'sdg16' })}
-              className="w-full bg-[#00689D] hover:bg-[#005582] text-white rounded-2xl px-5 py-4 flex items-center justify-between gap-4 shadow-sm transition-colors text-left"
+              className="w-full bg-[#00689D] hover:bg-[#005582] text-white rounded-2xl px-4 sm:px-6 py-4 flex items-center justify-between gap-4 shadow-sm transition-colors text-left"
             >
-              <div className="flex items-center gap-4 min-w-0">
-                <BookOpen className="w-10 h-10 shrink-0 stroke-[1.8]" />
+              <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                <BookOpen className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 stroke-[1.8]" />
                 <div className="w-px h-10 bg-white/40 shrink-0" />
                 <div className="min-w-0">
                   <div className="font-display text-base sm:text-lg font-bold truncate">
                     SDG 16 Knowledge Hub
                   </div>
-                  <div className="text-xs text-blue-100 mt-0.5">
+                  <div className="text-xs text-blue-100 mt-0.5 truncate">
                     Learn • Understand • Take Action
                   </div>
                 </div>

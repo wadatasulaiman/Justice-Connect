@@ -76,13 +76,13 @@ export function Sdg16InfoScreen({
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {SDG16_TARGETS.map((target) => {
             const isSaved = savedSet.has(target.id);
             return (
               <article
                 key={target.id}
-                className="jc-card bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between"
+                className="jc-card min-w-0 bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-2">
@@ -112,7 +112,7 @@ export function Sdg16InfoScreen({
                 <div className="pt-3 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-700">
                   <CheckCircle2 className="w-4 h-4 text-[#00689D] shrink-0 mt-0.5" />
                   <span>
-                    <strong className="font-semibold text-slate-900">What you can do: </strong>
+                    <strong className="font-semibold text-[#0B2D52]">What you can do: </strong>
                     {target.citizenAction}
                   </span>
                 </div>

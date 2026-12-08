@@ -75,7 +75,7 @@ export function JusticeResourcesScreen({
 
       {/* Header Banner */}
       <section className="jc-card bg-white rounded-3xl border border-slate-200 overflow-hidden grid grid-cols-1 md:grid-cols-12 items-stretch">
-        <div className="md:col-span-5 aspect-[4/3] md:aspect-auto bg-blue-50">
+        <div className="md:col-span-5 aspect-[4/3] md:aspect-auto bg-[#E5F0FA]">
           <ImageWithFallback
             src={APP_IMAGES.justiceLibrary}
             alt="Public legal aid resource center desk"
@@ -83,12 +83,12 @@ export function JusticeResourcesScreen({
             className="w-full h-full object-cover"
           />
         </div>
-        <div className="md:col-span-7 p-6 sm:p-7 flex flex-col justify-center">
-          <div className="flex items-center gap-2 text-xs font-semibold text-blue-700 mb-2">
-            <Scale className="w-4 h-4" />
+        <div className="md:col-span-7 p-5 sm:p-7 flex flex-col justify-center min-w-0">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#00689D] mb-2">
+            <Scale className="w-4 h-4 shrink-0" />
             <span>Justice Resources</span>
           </div>
-          <h1 className="font-display text-2xl font-bold text-slate-900 mb-2 text-balance">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#0B2D52] mb-2 text-balance">
             Human Rights, Legal Awareness & Free Support
           </h1>
           <p className="text-sm text-slate-600 jc-muted leading-relaxed">
@@ -107,11 +107,11 @@ export function JusticeResourcesScreen({
             onChange={(e) => setQueryText(e.target.value)}
             placeholder="Filter legal guides, rights topics, or organizations..."
             aria-label="Filter justice resources"
-            className="w-full min-h-[46px] pl-11 pr-4 rounded-2xl bg-white border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+            className="w-full min-h-[46px] pl-11 pr-4 rounded-2xl bg-white border border-slate-200 text-sm text-[#0B2D52] focus:outline-none focus:ring-2 focus:ring-[#00689D] focus:border-[#00689D]"
           />
         </div>
 
-        <div className="flex flex-wrap gap-1.5 p-1.5 bg-slate-100 rounded-2xl w-fit">
+        <div className="flex flex-wrap gap-1.5 p-1.5 bg-slate-100 rounded-2xl w-full sm:w-fit max-w-full">
           {RESOURCE_FILTERS.map((item) => {
             const active = filter === item;
             return (
@@ -119,10 +119,10 @@ export function JusticeResourcesScreen({
                 key={item}
                 type="button"
                 onClick={() => setFilter(item)}
-                className={`min-h-[40px] px-3.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap ${
+                className={`min-h-[40px] px-3 sm:px-3.5 rounded-xl text-xs font-semibold transition-colors ${
                   active
-                    ? 'bg-white text-blue-700 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#00689D] shadow-sm'
+                    : 'text-slate-600 hover:text-[#0B2D52]'
                 }`}
               >
                 {item}
@@ -135,7 +135,7 @@ export function JusticeResourcesScreen({
       {/* Resource Cards */}
       {filtered.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center">
-          <p className="text-sm font-semibold text-slate-800">No resources match your filter</p>
+          <p className="text-sm font-semibold text-[#0B2D52]">No resources match your filter</p>
           <p className="text-xs text-slate-500 mt-1">
             Clear your search text or switch back to &ldquo;All&rdquo;.
           </p>
@@ -148,33 +148,33 @@ export function JusticeResourcesScreen({
             return (
               <article
                 key={res.id}
-                className="jc-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col justify-between"
+                className="jc-card min-w-0 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2">
-                    <div className="text-xs text-slate-500">
-                      <span className="font-semibold text-blue-700">{res.category}</span>
+                    <div className="text-xs text-slate-500 min-w-0">
+                      <span className="font-semibold text-[#00689D]">{res.category}</span>
                       <span className="mx-1.5" aria-hidden="true">
                         ·
                       </span>
-                      <span>{res.organization}</span>
+                      <span className="break-words">{res.organization}</span>
                     </div>
                     <button
                       type="button"
                       disabled={!emailVerified}
                       onClick={() => onToggleBookmark(res.id, 'justice', res.title)}
                       aria-label={isSaved ? 'Remove bookmark' : 'Bookmark resource'}
-                      className="min-h-[40px] min-w-[40px] -mt-2 -mr-2 flex items-center justify-center rounded-xl text-slate-500 hover:text-blue-700 hover:bg-blue-50 disabled:opacity-40"
+                      className="min-h-[40px] min-w-[40px] -mt-2 -mr-2 flex items-center justify-center rounded-xl text-slate-500 hover:text-[#00689D] hover:bg-[#E5F0FA] disabled:opacity-40 shrink-0"
                     >
                       {isSaved ? (
-                        <BookmarkCheck className="w-5 h-5 text-blue-600" />
+                        <BookmarkCheck className="w-5 h-5 text-[#00689D]" />
                       ) : (
                         <Bookmark className="w-5 h-5" />
                       )}
                     </button>
                   </div>
 
-                  <h2 className="font-display text-lg font-bold text-slate-900 mb-2">
+                  <h2 className="font-display text-lg font-bold text-[#0B2D52] mb-2">
                     {res.title}
                   </h2>
                   <p className="text-sm text-slate-600 jc-muted leading-relaxed mb-4">
@@ -184,7 +184,7 @@ export function JusticeResourcesScreen({
                   <ul className="space-y-2 mb-5">
                     {res.guidance.map((line) => (
                       <li key={line} className="text-xs text-slate-700 leading-relaxed flex gap-2">
-                        <span className="text-blue-600 font-bold" aria-hidden="true">
+                        <span className="text-[#00689D] font-bold shrink-0" aria-hidden="true">
                           •
                         </span>
                         <span>{line}</span>
@@ -196,14 +196,14 @@ export function JusticeResourcesScreen({
                 <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="text-[11px] text-slate-500">{res.contactLabel}</div>
-                    <div className="font-mono-tabular text-xs font-semibold text-slate-900 truncate">
+                    <div className="font-mono-tabular text-xs font-semibold text-[#0B2D52] truncate">
                       {res.contactValue}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCopy(res.id, res.contactValue)}
-                    className="min-h-[40px] px-3.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors"
+                    className="min-h-[40px] px-3.5 rounded-xl bg-[#E5F0FA] hover:bg-[#D8ECFE] text-[#00689D] text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors"
                   >
                     {copied ? (
                       <>

@@ -115,10 +115,10 @@ export function UserProfileScreen({
       </div>
 
       {/* Personal Information Card */}
-      <section className="jc-card bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+      <section className="jc-card bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-[#00689D] text-white font-display text-xl font-bold flex items-center justify-center shrink-0">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#00689D] text-white font-display text-lg sm:text-xl font-bold flex items-center justify-center shrink-0">
               {initials || <UserIcon className="w-7 h-7" />}
             </div>
             <div className="min-w-0">
@@ -145,7 +145,7 @@ export function UserProfileScreen({
             type="button"
             disabled={!emailVerified}
             onClick={() => setEditingProfile((v) => !v)}
-            className="min-h-[42px] px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-[#0B2D52] inline-flex items-center gap-1.5 disabled:opacity-50 self-start sm:self-auto"
+            className="min-h-[42px] px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-[#0B2D52] inline-flex items-center gap-1.5 disabled:opacity-50 self-start sm:self-auto shrink-0"
           >
             <Edit3 className="w-3.5 h-3.5" />
             {editingProfile ? 'Cancel' : 'Edit Personal Info'}
@@ -167,7 +167,7 @@ export function UserProfileScreen({
 
         {editingProfile && (
           <form onSubmit={handleSaveProfile} className="mt-5 pt-5 border-t border-slate-100 space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="prof-name" className="block text-xs font-semibold text-slate-700 mb-1">
                   Display Name
@@ -198,7 +198,7 @@ export function UserProfileScreen({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="prof-phone" className="block text-xs font-semibold text-slate-700 mb-1">
                   Phone Number (Private)
@@ -240,9 +240,9 @@ export function UserProfileScreen({
         )}
       </section>
 
-      {/* Submitted Reports Section */}
-      <section className="jc-card bg-white rounded-3xl border border-slate-200 p-6">
-        <div className="flex items-center justify-between gap-4 mb-5">
+      {/* Submitted Reports Section: Cards on Mobile, Responsive Table on Tablet & Desktop */}
+      <section className="jc-card bg-white rounded-3xl border border-slate-200 p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
             <h2 className="font-display text-lg font-bold text-[#0B2D52]">
               My Submitted Reports ({reports.length})
@@ -254,7 +254,7 @@ export function UserProfileScreen({
           <button
             type="button"
             onClick={() => onNavigate({ type: 'report' })}
-            className="min-h-[40px] px-4 rounded-xl bg-[#00689D] hover:bg-[#005582] text-white text-xs font-semibold transition-colors"
+            className="min-h-[40px] px-4 rounded-xl bg-[#00689D] hover:bg-[#005582] text-white text-xs font-semibold transition-colors shrink-0"
           >
             New Report
           </button>
@@ -274,82 +274,152 @@ export function UserProfileScreen({
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
-            {reports.map((report) => {
-              const confirming = confirmDeleteId === report.reportId;
-              return (
-                <div key={report.reportId} className="py-4 first:pt-0 last:pb-0">
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mb-1">
-                        <span className="font-semibold text-[#00689D]">{report.status}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{report.category}</span>
-                        {report.isAnonymous && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span>Confidential Identity</span>
-                          </>
-                        )}
-                      </div>
-                      <h3 className="text-sm sm:text-base font-bold text-[#0B2D52]">
-                        {report.title}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-slate-600 mt-1 line-clamp-2 leading-relaxed">
-                        {report.description}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 mt-2">
-                        <span className="font-mono-tabular">ID: {report.reportId}</span>
-                        {report.location && <span>Location: {report.location}</span>}
-                        {report.evidenceName && <span>Attachment: {report.evidenceName}</span>}
-                      </div>
+          <>
+            {/* Mobile Stacked Cards (< 768px) */}
+            <div className="md:hidden divide-y divide-slate-100">
+              {reports.map((report) => {
+                const confirming = confirmDeleteId === report.reportId;
+                return (
+                  <div key={report.reportId} className="py-4 first:pt-0 last:pb-0 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                      <span className="font-semibold text-[#00689D]">{report.status}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{report.category}</span>
                     </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
+                    <h3 className="text-sm font-bold text-[#0B2D52]">{report.title}</h3>
+                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                      {report.description}
+                    </p>
+                    <div className="font-mono-tabular text-[11px] text-slate-500 truncate">
+                      ID: {report.reportId}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
                       {report.status === 'Submitted' && (
                         <button
                           type="button"
                           onClick={() => onEditReport(report)}
-                          className="min-h-[38px] px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700"
+                          className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700"
                         >
                           Edit
                         </button>
                       )}
-
                       {confirming ? (
-                        <div className="flex items-center gap-1.5">
+                        <>
                           <button
                             type="button"
                             disabled={deletingId === report.reportId}
                             onClick={() => handleConfirmDelete(report.reportId)}
-                            className="min-h-[38px] px-3 rounded-xl bg-red-600 text-white text-xs font-semibold hover:bg-red-700"
+                            className="min-h-[40px] px-3.5 rounded-xl bg-red-600 text-white text-xs font-semibold hover:bg-red-700"
                           >
                             {deletingId === report.reportId ? 'Removing...' : 'Confirm'}
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
-                            className="min-h-[38px] px-2.5 rounded-xl border border-slate-200 text-xs font-medium text-slate-600"
+                            className="min-h-[40px] px-3 rounded-xl border border-slate-200 text-xs font-medium text-slate-600"
                           >
                             Cancel
                           </button>
-                        </div>
+                        </>
                       ) : (
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(report.reportId)}
-                          aria-label={`Withdraw report ${report.title}`}
-                          className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:text-red-600 hover:border-red-200"
+                          className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 text-xs font-semibold text-red-600 hover:bg-red-50 inline-flex items-center gap-1.5"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Withdraw
                         </button>
                       )}
                     </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+
+            {/* Tablet & Desktop Responsive Table (>= 768px) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                    <th className="py-3 pr-4">Reference ID</th>
+                    <th className="py-3 px-4">Incident</th>
+                    <th className="py-3 px-4">Category</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 pl-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-sm">
+                  {reports.map((report) => {
+                    const confirming = confirmDeleteId === report.reportId;
+                    return (
+                      <tr key={report.reportId} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="py-3.5 pr-4 font-mono-tabular text-xs text-slate-600 whitespace-nowrap">
+                          {report.reportId}
+                        </td>
+                        <td className="py-3.5 px-4 max-w-xs">
+                          <div className="font-semibold text-[#0B2D52] truncate">{report.title}</div>
+                          <div className="text-xs text-slate-500 truncate mt-0.5">
+                            {report.location || 'No location specified'}
+                            {report.evidenceName ? ` · ${report.evidenceName}` : ''}
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4 text-xs text-slate-700 whitespace-nowrap">
+                          {report.category}
+                        </td>
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <span className="text-xs font-semibold text-[#00689D]">
+                            {report.status}
+                          </span>
+                        </td>
+                        <td className="py-3.5 pl-4 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-2">
+                            {report.status === 'Submitted' && (
+                              <button
+                                type="button"
+                                onClick={() => onEditReport(report)}
+                                className="min-h-[36px] px-3 rounded-lg border border-slate-200 hover:bg-white text-xs font-semibold text-slate-700"
+                              >
+                                Edit
+                              </button>
+                            )}
+                            {confirming ? (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={deletingId === report.reportId}
+                                  onClick={() => handleConfirmDelete(report.reportId)}
+                                  className="min-h-[36px] px-3 rounded-lg bg-red-600 text-white text-xs font-semibold hover:bg-red-700"
+                                >
+                                  Confirm
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(null)}
+                                  className="min-h-[36px] px-2.5 rounded-lg border border-slate-200 text-xs text-slate-600"
+                                >
+                                  Cancel
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(report.reportId)}
+                                aria-label={`Withdraw report ${report.title}`}
+                                className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:text-red-600 hover:border-red-200"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
     </div>

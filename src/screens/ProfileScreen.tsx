@@ -106,21 +106,18 @@ export function ProfileScreen({
   return (
     <div className="space-y-4 pb-8">
       {/* Top Atmospheric Blue Header matching Figma Group_59 */}
-      <section className="bg-gradient-to-br from-[#00689D] via-[#2684B8] to-[#529FC9] text-white rounded-b-[28px] lg:rounded-3xl px-5 pt-4 pb-6 sm:px-7 relative overflow-hidden">
-        <div className="flex items-center justify-between mb-5 relative z-10">
+      <section className="bg-gradient-to-br from-[#00689D] via-[#2684B8] to-[#529FC9] text-white rounded-b-[28px] md:rounded-3xl px-4 pt-4 pb-6 sm:px-7 relative overflow-hidden">
+        <div className="flex items-center justify-between mb-5 relative z-10 md:hidden">
           <button
             type="button"
             onClick={onOpenDrawer}
             aria-label="Open menu"
-            className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center rounded-xl hover:bg-white/15 lg:hidden"
+            className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center rounded-xl hover:bg-white/15"
           >
             <Menu className="w-7 h-7" />
           </button>
-          <span className="hidden lg:inline text-xs font-semibold text-blue-100">
-            Civic Member Profile
-          </span>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={onOpenNotifications}
@@ -132,7 +129,7 @@ export function ProfileScreen({
                 <span className="w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-[#00689D] absolute top-2.5 right-2.5" />
               )}
             </button>
-            <div className="w-10 h-10 rounded-full border-2 border-white/80 overflow-hidden bg-white text-[#00689D] font-display text-xs font-bold flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-full border-2 border-white/80 overflow-hidden bg-white text-[#00689D] font-display text-xs font-bold flex items-center justify-center shrink-0">
               {photoUrl ? (
                 <img
                   src={photoUrl}
@@ -147,8 +144,8 @@ export function ProfileScreen({
           </div>
         </div>
 
-        <div className="flex items-center gap-4 relative z-10 pr-12">
-          <div className="w-20 h-20 rounded-full border-2 border-white overflow-hidden bg-white text-[#00689D] font-display text-2xl font-bold flex items-center justify-center shrink-0 shadow-sm">
+        <div className="flex items-center gap-3.5 sm:gap-4 relative z-10 pr-8 sm:pr-12 md:py-1">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-white overflow-hidden bg-white text-[#00689D] font-display text-xl sm:text-2xl font-bold flex items-center justify-center shrink-0 shadow-sm">
             {photoUrl ? (
               <img
                 src={photoUrl}
@@ -161,15 +158,15 @@ export function ProfileScreen({
             )}
           </div>
 
-          <div className="min-w-0">
-            <h1 className="font-display text-xl sm:text-2xl font-bold truncate">
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-lg sm:text-2xl font-bold truncate">
               {displayName}
             </h1>
-            <div className="flex items-center gap-1.5 text-sm text-blue-50 mt-0.5">
+            <div className="flex items-center gap-1.5 text-xs sm:text-sm text-blue-50 mt-0.5">
               <span>Peace Advocate</span>
               {emailVerified && <ShieldCheck className="w-4 h-4 fill-white text-[#00689D]" />}
             </div>
-            <div className="mt-2 inline-flex items-center gap-1.5 bg-[#00588A]/85 px-3 py-1 rounded-full text-xs text-white max-w-full">
+            <div className="mt-2 inline-flex items-center gap-1.5 bg-[#00588A]/85 px-2.5 py-1 rounded-full text-[11px] sm:text-xs text-white max-w-full">
               <Mail className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">{email}</span>
             </div>
@@ -177,61 +174,81 @@ export function ProfileScreen({
         </div>
 
         <div className="absolute right-2 bottom-1 pointer-events-none">
-          <FlyingDoveEmblem className="w-24 h-20" tone="soft" />
+          <FlyingDoveEmblem className="w-20 h-16 sm:w-24 sm:h-20" tone="soft" />
         </div>
       </section>
 
-      <div className="px-4 lg:px-0 space-y-4">
-        {/* 4-Column Stat Strip */}
-        <section className="bg-[#EEF6FC] rounded-2xl py-3.5 px-2 grid grid-cols-4 divide-x divide-slate-400/50 text-center tabular-nums">
-          <div className="px-1">
-            <BookOpen className="w-5 h-5 text-[#00689D] mx-auto mb-1" />
-            <div className="font-display text-base font-bold text-[#0B2D52]">7</div>
-            <div className="text-[11px] font-medium text-[#0B2D52]">Targets</div>
-          </div>
-          <div className="px-1">
-            <Award className="w-5 h-5 text-[#00689D] mx-auto mb-1" />
-            <div className="font-display text-base font-bold text-[#0B2D52]">
-              {bookmarks.length}
+      {/* Responsive 2-Column Layout on Tablet/Desktop */}
+      <div className="px-3.5 sm:px-6 md:px-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div className="lg:col-span-5 space-y-4">
+          {/* 4-Column Stat Strip */}
+          <section className="bg-[#EEF6FC] rounded-2xl py-3.5 px-1 grid grid-cols-4 divide-x divide-slate-400/50 text-center tabular-nums">
+            <div className="px-1 min-w-0">
+              <BookOpen className="w-5 h-5 text-[#00689D] mx-auto mb-1" />
+              <div className="font-display text-sm sm:text-base font-bold text-[#0B2D52]">7</div>
+              <div className="text-[10px] sm:text-[11px] font-medium text-[#0B2D52] truncate">
+                Targets
+              </div>
             </div>
-            <div className="text-[11px] font-medium text-[#0B2D52]">Saved</div>
-          </div>
-          <div className="px-1">
-            <Trophy className="w-5 h-5 text-[#00689D] mx-auto mb-1" />
-            <div className="font-display text-base font-bold text-[#0B2D52]">{points}</div>
-            <div className="text-[11px] font-medium text-[#0B2D52]">Points</div>
-          </div>
-          <div className="px-1">
-            <BarChart2 className="w-5 h-5 text-[#00689D] mx-auto mb-1" />
-            <div className="font-display text-base font-bold text-[#0B2D52]">{progressPct}%</div>
-            <div className="text-[11px] font-medium text-[#0B2D52]">Progress</div>
-          </div>
-        </section>
-
-        {/* Our Goal Banner */}
-        <section className="bg-[#D8ECFE] rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <Target className="w-9 h-9 text-[#00689D] shrink-0" />
-            <div className="w-px h-9 bg-[#90C4F2] shrink-0" />
-            <div className="min-w-0">
-              <h2 className="font-display text-base font-bold text-[#0B2D52]">Our Goal</h2>
-              <p className="text-[11px] text-[#0B2D52] truncate">
-                A more peaceful and just world.
-              </p>
+            <div className="px-1 min-w-0">
+              <Award className="w-5 h-5 text-[#00689D] mx-auto mb-1" />
+              <div className="font-display text-sm sm:text-base font-bold text-[#0B2D52]">
+                {bookmarks.length}
+              </div>
+              <div className="text-[10px] sm:text-[11px] font-medium text-[#0B2D52] truncate">
+                Saved
+              </div>
             </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate({ type: 'learning' })}
-            className="min-h-[38px] px-3.5 rounded-full bg-[#00689D] hover:bg-[#005582] text-white text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-colors"
-          >
-            View progress
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        </section>
+            <div className="px-1 min-w-0">
+              <Trophy className="w-5 h-5 text-[#00689D] mx-auto mb-1" />
+              <div className="font-display text-sm sm:text-base font-bold text-[#0B2D52]">
+                {points}
+              </div>
+              <div className="text-[10px] sm:text-[11px] font-medium text-[#0B2D52] truncate">
+                Points
+              </div>
+            </div>
+            <div className="px-1 min-w-0">
+              <BarChart2 className="w-5 h-5 text-[#00689D] mx-auto mb-1" />
+              <div className="font-display text-sm sm:text-base font-bold text-[#0B2D52]">
+                {progressPct}%
+              </div>
+              <div className="text-[10px] sm:text-[11px] font-medium text-[#0B2D52] truncate">
+                Progress
+              </div>
+            </div>
+          </section>
 
-        {/* Profile Menu Rows */}
-        <section className="space-y-2.5" aria-label="Profile options">
+          {/* Our Goal Banner */}
+          <section className="bg-[#D8ECFE] rounded-2xl px-3.5 sm:px-4 py-3.5 flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <Target className="w-8 h-8 sm:w-9 sm:h-9 text-[#00689D] shrink-0" />
+              <div className="w-px h-9 bg-[#90C4F2] shrink-0" />
+              <div className="min-w-0">
+                <h2 className="font-display text-sm sm:text-base font-bold text-[#0B2D52]">
+                  Our Goal
+                </h2>
+                <p className="text-[11px] text-[#0B2D52] truncate">
+                  A more peaceful and just world.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate({ type: 'learning' })}
+              className="min-h-[38px] px-3 rounded-full bg-[#00689D] hover:bg-[#005582] text-white text-[11px] sm:text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-colors"
+            >
+              View progress
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </section>
+        </div>
+
+        {/* Profile Menu Rows: 1-col Mobile, 2-col Tablet & Desktop */}
+        <section
+          className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-2.5"
+          aria-label="Profile options"
+        >
           {menuRows.map((row) => {
             const Icon = row.icon;
             return (

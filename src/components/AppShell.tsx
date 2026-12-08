@@ -10,6 +10,7 @@ import {
   Home,
   LogOut,
   MailCheck,
+  Menu,
   RefreshCw,
   Scale,
   Settings,
@@ -31,8 +32,10 @@ interface AppShellProps {
   onLogout: () => Promise<void>;
   highContrast: boolean;
   drawerOpen: boolean;
+  onOpenDrawer: () => void;
   onCloseDrawer: () => void;
   notificationsOpen: boolean;
+  onOpenNotifications: () => void;
   onCloseNotifications: () => void;
   children: React.ReactNode;
 }
@@ -76,8 +79,10 @@ export function AppShell({
   onLogout,
   highContrast,
   drawerOpen,
+  onOpenDrawer,
   onCloseDrawer,
   notificationsOpen,
+  onOpenNotifications,
   onCloseNotifications,
   children,
 }: AppShellProps) {
@@ -94,6 +99,7 @@ export function AppShell({
           : 'profile';
 
   const isSubScreen = route.type !== 'tab';
+  const unreadCount = (!user.emailVerified ? 1 : 0) + reports.length;
 
   const handleBack = () => {
     if (route.type === 'sdg16' || route.type === 'peace' || route.type === 'justice') {
@@ -119,8 +125,8 @@ export function AppShell({
   };
 
   return (
-    <div className={`min-h-screen bg-[#F5F8FC] text-slate-900 ${highContrast ? 'high-contrast' : ''}`}>
-      {/* Desktop Left Navigation Rail */}
+    <div className={`min-h-screen w-full overflow-x-hidden bg-[#F5F8FC] text-slate-900 ${highContrast ? 'high-contrast' : ''}`}>
+      {/* DESKTOP (1024px+): Left Sidebar Navigation Rail */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-white border-r border-slate-200 z-30">
         <div className="h-16 px-6 flex items-center gap-3 border-b border-slate-100">
           <BrandEmblem size={36} />
@@ -129,7 +135,7 @@ export function AppShell({
           </span>
         </div>
 
-        <nav className="flex-1 px-3 py-5 space-y-1" aria-label="Main navigation">
+        <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto" aria-label="Desktop navigation">
           {NAV_ITEMS.map(({ tab, label, icon: Icon }) => {
             const isActive = route.type === 'tab' && route.tab === tab;
             return (
@@ -202,6 +208,16 @@ export function AppShell({
             </button>
             <button
               type="button"
+              onClick={() => onNavigate({ type: 'account' })}
+              className={`w-full min-h-[42px] px-3.5 rounded-xl flex items-center gap-3 text-xs font-medium transition-colors whitespace-nowrap ${
+                route.type === 'account' ? 'bg-[#E5F0FA] text-[#00689D] font-semibold' : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              <UserIcon className="w-4 h-4 shrink-0" />
+              <span>My Account & Reports</span>
+            </button>
+            <button
+              type="button"
               onClick={() => onNavigate({ type: 'settings' })}
               className={`w-full min-h-[42px] px-3.5 rounded-xl flex items-center gap-3 text-xs font-medium transition-colors whitespace-nowrap ${
                 route.type === 'settings' ? 'bg-[#E5F0FA] text-[#00689D] font-semibold' : 'text-slate-600 hover:bg-slate-100'
@@ -218,19 +234,92 @@ export function AppShell({
         </div>
       </aside>
 
-      {/* Mobile Sub-screen Sticky Header (Primary 4 tabs use their own Figma top headers) */}
+      {/* TABLET (768px–1023px): Adaptive Top Navigation Bar */}
+      <header className="hidden md:flex lg:hidden sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200 px-5 items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5 shrink-0">
+          {isSubScreen ? (
+            <button
+              type="button"
+              onClick={handleBack}
+              aria-label="Go back"
+              className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center rounded-xl text-[#0B2D52] hover:bg-slate-100"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenDrawer}
+              aria-label="Open menu"
+              className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center rounded-xl text-[#0B2D52] hover:bg-slate-100"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+          )}
+          <BrandEmblem size={32} />
+          <span className="font-display text-sm font-bold text-[#0B2D52] whitespace-nowrap">
+            Justice Connect
+          </span>
+        </div>
+
+        <nav className="flex items-center gap-1" aria-label="Tablet navigation">
+          {NAV_ITEMS.map(({ tab, label, icon: Icon }) => {
+            const isActive = activeTab === tab;
+            return (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => onNavigate({ type: 'tab', tab })}
+                aria-current={isActive ? 'page' : undefined}
+                className={`min-h-[42px] px-3.5 rounded-xl flex items-center gap-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  isActive
+                    ? 'bg-[#E5F0FA] text-[#00689D]'
+                    : 'text-[#0B2D52] hover:bg-slate-100'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenNotifications}
+            aria-label="Notifications"
+            className="relative min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#0B2D52] hover:bg-slate-100"
+          >
+            <Bell className="w-5 h-5" />
+            {unreadCount > 0 && (
+              <span className="w-2 h-2 rounded-full bg-red-500 absolute top-3 right-3" />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate({ type: 'settings' })}
+            aria-label="Settings"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#0B2D52] hover:bg-slate-100"
+          >
+            <Settings className="w-5 h-5" />
+          </button>
+        </div>
+      </header>
+
+      {/* MOBILE (320px–767px): Sub-screen Sticky Header (Primary 4 tabs use their own Figma top headers on mobile) */}
       {isSubScreen && (
-        <header className="lg:hidden sticky top-0 z-30 h-[54px] bg-[#00689D] text-white px-3 flex items-center justify-between">
+        <header className="md:hidden sticky top-0 z-30 h-[54px] bg-[#00689D] text-white px-3 flex items-center justify-between">
           <button
             type="button"
             onClick={handleBack}
             aria-label="Go back"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-white/15"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-white/15 shrink-0"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
 
-          <h1 className="font-display text-base font-bold truncate px-2">
+          <h1 className="font-display text-base font-bold truncate px-2 min-w-0">
             {getSubScreenTitle(route)}
           </h1>
 
@@ -238,31 +327,41 @@ export function AppShell({
             type="button"
             onClick={() => onNavigate({ type: 'settings' })}
             aria-label="Settings"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-white/15"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-white/15 shrink-0"
           >
             <Settings className="w-5 h-5" />
           </button>
         </header>
       )}
 
-      {/* Main Workspace */}
-      <main className="lg:pl-64 pb-24 lg:pb-12">
-        <div className={`max-w-5xl mx-auto ${isSubScreen ? 'px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7' : 'lg:px-8 lg:pt-6'}`}>
+      {/* Main Content Area across Mobile / Tablet / Desktop */}
+      <main className="lg:pl-64 pb-24 md:pb-12">
+        <div
+          className={`max-w-6xl mx-auto min-w-0 ${
+            isSubScreen
+              ? 'px-3.5 sm:px-6 lg:px-8 pt-5 sm:pt-7'
+              : 'md:px-6 lg:px-8 md:pt-6'
+          }`}
+        >
           {!user.emailVerified && (
-            <div className={`mb-5 ${!isSubScreen ? 'mx-4 mt-4 lg:mx-0 lg:mt-0' : ''} rounded-2xl border border-amber-200 bg-amber-50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3`}>
-              <div className="flex items-start gap-3">
+            <div
+              className={`mb-5 ${
+                !isSubScreen ? 'mx-3.5 mt-4 md:mx-0 md:mt-0' : ''
+              } rounded-2xl border border-amber-200 bg-amber-50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3`}
+            >
+              <div className="flex items-start gap-3 min-w-0">
                 <MailCheck className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-                <div>
+                <div className="min-w-0">
                   <p className="text-sm font-semibold text-amber-950">
                     Verify your email to enable report submission & profile saving
                   </p>
-                  <p className="text-xs text-amber-800 mt-0.5">
+                  <p className="text-xs text-amber-800 mt-0.5 break-words">
                     {verifyFeedback ||
                       `We sent a verification link to ${user.email}. Click the link, then refresh.`}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <button
                   type="button"
                   disabled={resending}
@@ -287,10 +386,10 @@ export function AppShell({
         </div>
       </main>
 
-      {/* Mobile Fixed 4-Tab Bottom Navigation Bar matching Figma (Home, Learn, Action, Profile) */}
+      {/* MOBILE (320px–767px): Fixed 4-Tab Bottom Navigation Bar */}
       <nav
-        aria-label="Bottom Navigation"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-4 items-center px-2"
+        aria-label="Mobile bottom navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-4 items-center px-1"
       >
         {NAV_ITEMS.map(({ tab, label, icon: Icon }) => {
           const isActive = activeTab === tab;
@@ -305,7 +404,7 @@ export function AppShell({
               }`}
             >
               <Icon className={`w-6 h-6 ${isActive ? 'stroke-[2.3]' : 'stroke-[1.8]'}`} />
-              <span className={`text-xs mt-0.5 leading-none ${isActive ? 'font-bold' : 'font-semibold'}`}>
+              <span className={`text-[11px] mt-0.5 leading-none ${isActive ? 'font-bold' : 'font-semibold'}`}>
                 {label}
               </span>
             </button>
@@ -313,7 +412,7 @@ export function AppShell({
         })}
       </nav>
 
-      {/* Slide-out Hamburger Navigation Drawer */}
+      {/* Slide-out Collapsible Navigation Drawer */}
       {drawerOpen && (
         <div
           role="dialog"
@@ -322,7 +421,7 @@ export function AppShell({
           className="fixed inset-0 z-50 flex"
         >
           <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs" onClick={onCloseDrawer} />
-          <div className="relative w-72 max-w-[85vw] bg-white h-full shadow-2xl flex flex-col justify-between p-5 z-10">
+          <div className="relative w-72 max-w-[85vw] bg-white h-full shadow-2xl flex flex-col justify-between p-5 z-10 overflow-y-auto">
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div className="flex items-center gap-2.5">
@@ -377,7 +476,7 @@ export function AppShell({
                 onCloseDrawer();
                 await onLogout();
               }}
-              className="w-full min-h-[44px] px-3 rounded-xl flex items-center gap-3 text-sm font-semibold text-red-700 hover:bg-red-50 transition-colors"
+              className="w-full min-h-[44px] px-3 rounded-xl flex items-center gap-3 text-sm font-semibold text-red-700 hover:bg-red-50 transition-colors mt-4"
             >
               <LogOut className="w-4 h-4" />
               <span>Log Out</span>
@@ -392,7 +491,7 @@ export function AppShell({
           role="dialog"
           aria-modal="true"
           aria-label="Notifications"
-          className="fixed inset-0 z-50 flex items-start justify-center sm:justify-end p-4 pt-16"
+          className="fixed inset-0 z-50 flex items-start justify-center md:justify-end p-4 pt-16"
         >
           <div className="fixed inset-0 bg-slate-950/35" onClick={onCloseNotifications} />
           <div className="relative w-full max-w-sm bg-white rounded-3xl border border-slate-200 p-5 shadow-xl z-10">

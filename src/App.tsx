@@ -200,8 +200,10 @@ function JusticeConnectApp() {
       onLogout={handleLogout}
       highContrast={Boolean(profile?.highContrast)}
       drawerOpen={drawerOpen}
+      onOpenDrawer={() => setDrawerOpen(true)}
       onCloseDrawer={() => setDrawerOpen(false)}
       notificationsOpen={notificationsOpen}
+      onOpenNotifications={() => setNotificationsOpen(true)}
       onCloseNotifications={() => setNotificationsOpen(false)}
     >
       {route.type === 'tab' && route.tab === 'home' && (
@@ -209,6 +211,7 @@ function JusticeConnectApp() {
           profile={profile}
           fallbackName={displayName}
           photoUrl={user.photoURL}
+          reports={reports}
           unreadCount={unreadCount}
           onOpenNotifications={() => setNotificationsOpen(true)}
           onNavigate={handleNavigate}

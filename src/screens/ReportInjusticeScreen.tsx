@@ -4,6 +4,7 @@ import {
   Lock,
   Paperclip,
   Send,
+  ShieldCheck,
   Trash2,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -161,11 +162,11 @@ export function ReportInjusticeScreen({
 
   if (submittedRef) {
     return (
-      <div className="max-w-2xl mx-auto bg-white rounded-3xl border border-slate-200 p-7 sm:p-9 text-center shadow-sm">
-        <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4">
+      <div className="max-w-2xl mx-auto bg-white rounded-3xl border border-slate-200 p-6 sm:p-9 text-center shadow-sm">
+        <div className="w-14 h-14 rounded-2xl bg-[#E5F0FA] text-[#00689D] flex items-center justify-center mx-auto mb-4">
           <CheckCircle2 className="w-7 h-7" />
         </div>
-        <h1 className="font-display text-2xl font-bold text-slate-900 mb-2">
+        <h1 className="font-display text-2xl font-bold text-[#0B2D52] mb-2">
           Report Securely Recorded
         </h1>
         <p className="text-sm text-slate-600 leading-relaxed mb-5">
@@ -174,7 +175,7 @@ export function ReportInjusticeScreen({
 
         <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 mb-6 text-left">
           <div className="text-xs text-slate-500">Reference ID</div>
-          <div className="font-mono-tabular text-sm font-semibold text-slate-900 mt-0.5">
+          <div className="font-mono-tabular text-sm font-semibold text-slate-900 mt-0.5 break-all">
             {submittedRef}
           </div>
         </div>
@@ -203,7 +204,7 @@ export function ReportInjusticeScreen({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2D52]">
             {editingReport ? 'Edit Submitted Report' : 'Report Injustice'}
           </h1>
           <p className="text-sm text-slate-600 jc-muted mt-1">
@@ -221,210 +222,233 @@ export function ReportInjusticeScreen({
         )}
       </div>
 
-      {/* Confidentiality & Privacy Protection Note */}
-      <div className="rounded-2xl bg-blue-50 border border-blue-100 p-4 flex items-start gap-3">
-        <Lock className="w-5 h-5 text-blue-700 shrink-0 mt-0.5" />
-        <div className="text-xs sm:text-sm text-blue-950 leading-relaxed">
-          <strong className="font-semibold">Personal Information Protection:</strong> Your submitted reports are private to your account and never visible to other community members. If you are in immediate physical danger, contact local emergency services first.
-        </div>
-      </div>
-
-      <form
-        onSubmit={handleSubmit}
-        className="jc-card bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 space-y-6 shadow-sm"
-      >
-        {errorMsg && (
-          <div
-            role="alert"
-            className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
-          >
-            {errorMsg}
-          </div>
-        )}
-
-        {/* Category Selection */}
-        <div>
-          <span className="block text-xs font-semibold text-slate-700 mb-2">
-            1. Category of Incident
-          </span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-            {CATEGORIES.map((cat) => {
-              const selected = category === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategory(cat)}
-                  className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-left text-xs sm:text-sm font-medium transition-colors ${
-                    selected
-                      ? 'border-blue-600 bg-blue-50 text-blue-800 font-semibold'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Title */}
-        <div>
-          <label htmlFor="report-title" className="block text-xs font-semibold text-slate-700 mb-1.5">
-            2. Summary Headline
-          </label>
-          <input
-            id="report-title"
-            type="text"
-            maxLength={FIELD_LIMITS.reportTitleMax}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Brief factual title of the incident"
-            className="w-full min-h-[46px] px-4 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
-            required
-          />
-        </div>
-
-        {/* Description */}
-        <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label htmlFor="report-description" className="text-xs font-semibold text-slate-700">
-              3. Detailed Description
-            </label>
-            <span className="font-mono-tabular text-[11px] text-slate-500">
-              {description.length}/{FIELD_LIMITS.reportDescMax}
-            </span>
-          </div>
-          <textarea
-            id="report-description"
-            rows={5}
-            maxLength={FIELD_LIMITS.reportDescMax}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Describe what happened, who or which institution was involved, and any witnesses or official responses..."
-            className="w-full p-4 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 leading-relaxed"
-            required
-          />
-        </div>
-
-        {/* Location & Date */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="report-location" className="block text-xs font-semibold text-slate-700 mb-1.5">
-              4. Location or Institution (Optional)
-            </label>
-            <input
-              id="report-location"
-              type="text"
-              maxLength={FIELD_LIMITS.reportLocationMax}
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              placeholder="City, district, or public office"
-              className="w-full min-h-[46px] px-4 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="report-date" className="block text-xs font-semibold text-slate-700 mb-1.5">
-              5. Incident Date (Optional)
-            </label>
-            <input
-              id="report-date"
-              type="date"
-              value={incidentDate}
-              onChange={(e) => setIncidentDate(e.target.value)}
-              className="w-full min-h-[46px] px-4 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
-            />
-          </div>
-        </div>
-
-        {/* Optional Evidence Attachment */}
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <span className="block text-xs font-semibold text-slate-800">
-                6. Evidence Attachment (Optional)
-              </span>
-              <span className="text-xs text-slate-500">
-                Attach a document, photo, or audio reference metadata (PDF, JPG, PNG, MP3).
-              </span>
-            </div>
-            <label className="min-h-[40px] px-3.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-800 inline-flex items-center gap-1.5 cursor-pointer shrink-0">
-              <Paperclip className="w-3.5 h-3.5 text-blue-600" />
-              Choose File
-              <input
-                type="file"
-                accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.txt,.mp3"
-                onChange={handleFileChange}
-                className="sr-only"
-              />
-            </label>
-          </div>
-
-          {evidenceName && (
-            <div className="flex items-center justify-between gap-2 bg-white rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800">
-              <div className="flex items-center gap-2 min-w-0">
-                <FileText className="w-4 h-4 text-blue-600 shrink-0" />
-                <span className="truncate">{evidenceName}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setEvidenceName('')}
-                aria-label="Remove attachment"
-                className="min-h-[32px] min-w-[32px] flex items-center justify-center text-slate-500 hover:text-red-600"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+      {/* Responsive 12-Column Grid: Single Column on Mobile/Tablet, 8/4 Split on Desktop */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <form
+          onSubmit={handleSubmit}
+          className="lg:col-span-8 jc-card bg-white rounded-3xl border border-slate-200 p-4 sm:p-7 space-y-6 shadow-sm"
+        >
+          {errorMsg && (
+            <div
+              role="alert"
+              className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            >
+              {errorMsg}
             </div>
           )}
 
+          {/* Category Selection */}
           <div>
-            <label htmlFor="evidence-notes" className="block text-xs font-medium text-slate-600 mb-1">
-              Evidence Context or Document Reference (Optional)
+            <span className="block text-xs font-semibold text-slate-700 mb-2">
+              1. Category of Incident
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {CATEGORIES.map((cat) => {
+                const selected = category === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setCategory(cat)}
+                    className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-left text-xs sm:text-sm font-medium transition-colors ${
+                      selected
+                        ? 'border-[#00689D] bg-[#E5F0FA] text-[#00689D] font-semibold'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Title */}
+          <div>
+            <label htmlFor="report-title" className="block text-xs font-semibold text-slate-700 mb-1.5">
+              2. Summary Headline
             </label>
             <input
-              id="evidence-notes"
+              id="report-title"
               type="text"
-              maxLength={FIELD_LIMITS.evidenceNotesMax}
-              value={evidenceNotes}
-              onChange={(e) => setEvidenceNotes(e.target.value)}
-              placeholder="e.g., Permit receipt #4821, timestamped photo from public hall"
-              className="w-full min-h-[42px] px-3.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              maxLength={FIELD_LIMITS.reportTitleMax}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Brief factual title of the incident"
+              className="w-full min-h-[46px] px-4 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#00689D] focus:border-[#00689D]"
+              required
             />
           </div>
-        </div>
 
-        {/* Anonymous Submission Toggle */}
-        <label className="flex items-start gap-3 p-4 rounded-2xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
-          <input
-            type="checkbox"
-            checked={isAnonymous}
-            onChange={(e) => setIsAnonymous(e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600"
-          />
+          {/* Description */}
           <div>
-            <span className="block text-sm font-semibold text-slate-900">
-              Keep my name hidden in case review summaries
-            </span>
-            <span className="block text-xs text-slate-600 mt-0.5">
-              Your account still tracks case status privately, while your identity is marked confidential on review exports.
-            </span>
+            <div className="flex items-center justify-between mb-1.5">
+              <label htmlFor="report-description" className="text-xs font-semibold text-slate-700">
+                3. Detailed Description
+              </label>
+              <span className="font-mono-tabular text-[11px] text-slate-500">
+                {description.length}/{FIELD_LIMITS.reportDescMax}
+              </span>
+            </div>
+            <textarea
+              id="report-description"
+              rows={5}
+              maxLength={FIELD_LIMITS.reportDescMax}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Describe what happened, who or which institution was involved, and any witnesses or official responses..."
+              className="w-full p-4 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#00689D] focus:border-[#00689D] leading-relaxed"
+              required
+            />
           </div>
-        </label>
 
-        <button
-          type="submit"
-          disabled={submitting || !emailVerified}
-          className="w-full min-h-[48px] px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-55 shadow-sm"
-        >
-          <Send className="w-4 h-4" />
-          {submitting
-            ? 'Submitting...'
-            : editingReport
-              ? 'Save Report Changes'
-              : 'Submit Confidential Report'}
-        </button>
-      </form>
+          {/* Location & Date */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="report-location" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                4. Location or Institution (Optional)
+              </label>
+              <input
+                id="report-location"
+                type="text"
+                maxLength={FIELD_LIMITS.reportLocationMax}
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="City, district, or public office"
+                className="w-full min-h-[46px] px-4 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#00689D]"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="report-date" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                5. Incident Date (Optional)
+              </label>
+              <input
+                id="report-date"
+                type="date"
+                value={incidentDate}
+                onChange={(e) => setIncidentDate(e.target.value)}
+                className="w-full min-h-[46px] px-4 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#00689D]"
+              />
+            </div>
+          </div>
+
+          {/* Optional Evidence Attachment */}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="min-w-0">
+                <span className="block text-xs font-semibold text-slate-800">
+                  6. Evidence Attachment (Optional)
+                </span>
+                <span className="text-xs text-slate-500">
+                  Attach a document, photo, or audio file reference (PDF, JPG, PNG, MP3).
+                </span>
+              </div>
+              <label className="min-h-[42px] px-4 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-800 inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-auto">
+                <Paperclip className="w-3.5 h-3.5 text-[#00689D]" />
+                Choose File
+                <input
+                  type="file"
+                  accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.txt,.mp3"
+                  onChange={handleFileChange}
+                  className="sr-only"
+                />
+              </label>
+            </div>
+
+            {evidenceName && (
+              <div className="flex items-center justify-between gap-2 bg-white rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800">
+                <div className="flex items-center gap-2 min-w-0">
+                  <FileText className="w-4 h-4 text-[#00689D] shrink-0" />
+                  <span className="truncate">{evidenceName}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEvidenceName('')}
+                  aria-label="Remove attachment"
+                  className="min-h-[32px] min-w-[32px] flex items-center justify-center text-slate-500 hover:text-red-600 shrink-0"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="evidence-notes" className="block text-xs font-medium text-slate-600 mb-1">
+                Evidence Context or Document Reference (Optional)
+              </label>
+              <input
+                id="evidence-notes"
+                type="text"
+                maxLength={FIELD_LIMITS.evidenceNotesMax}
+                value={evidenceNotes}
+                onChange={(e) => setEvidenceNotes(e.target.value)}
+                placeholder="e.g., Permit receipt #4821, timestamped photo"
+                className="w-full min-h-[42px] px-3.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#00689D]"
+              />
+            </div>
+          </div>
+
+          {/* Anonymous Submission Toggle */}
+          <label className="flex items-start gap-3 p-4 rounded-2xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors">
+            <input
+              type="checkbox"
+              checked={isAnonymous}
+              onChange={(e) => setIsAnonymous(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#00689D] focus:ring-[#00689D]"
+            />
+            <div>
+              <span className="block text-sm font-semibold text-slate-900">
+                Keep my name hidden in case review summaries
+              </span>
+              <span className="block text-xs text-slate-600 mt-0.5">
+                Your account still tracks case status privately, while your identity is marked confidential on review exports.
+              </span>
+            </div>
+          </label>
+
+          <button
+            type="submit"
+            disabled={submitting || !emailVerified}
+            className="w-full min-h-[48px] px-6 rounded-xl bg-[#00689D] hover:bg-[#005582] text-white font-semibold text-sm transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-55 shadow-sm"
+          >
+            <Send className="w-4 h-4" />
+            {submitting
+              ? 'Submitting...'
+              : editingReport
+                ? 'Save Report Changes'
+                : 'Submit Confidential Report'}
+          </button>
+        </form>
+
+        {/* Confidentiality & Guidance Sidebar (Stacks cleanly below on Mobile/Tablet, sticky on Desktop) */}
+        <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-8">
+          <div className="rounded-3xl bg-[#E5F0FA] border border-blue-100 p-5 space-y-3">
+            <div className="flex items-center gap-2.5 text-[#00689D] font-display font-bold text-sm">
+              <Lock className="w-4 h-4 shrink-0" />
+              <span>Personal Information Protection</span>
+            </div>
+            <p className="text-xs text-[#0B2D52] leading-relaxed">
+              Your submitted reports are isolated to your verified account and never visible to other community members.
+            </p>
+            <p className="text-xs text-[#0B2D52] leading-relaxed">
+              If you are in immediate physical danger, please contact local emergency services before filing an online report.
+            </p>
+          </div>
+
+          <div className="rounded-3xl bg-white border border-slate-200 p-5 space-y-3">
+            <div className="flex items-center gap-2.5 text-[#0B2D52] font-display font-bold text-sm">
+              <ShieldCheck className="w-4 h-4 text-[#00689D] shrink-0" />
+              <span>Tips for Factual Reporting</span>
+            </div>
+            <ul className="text-xs text-slate-600 space-y-2 leading-relaxed">
+              <li>• Focus on exact dates, locations, and public office or service names.</li>
+              <li>• Keep copies of official receipts or written notices safely stored.</li>
+              <li>• You can edit or withdraw any report while its status is &ldquo;Submitted&rdquo;.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

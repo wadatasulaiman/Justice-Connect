@@ -37,25 +37,21 @@ export function ActionScreen({
 
   return (
     <div className="space-y-6 pb-8">
-      {/* Top Atmospheric Globe & Hands Banner matching Figma Group_58 */}
-      <section className="bg-gradient-to-br from-[#004E89] via-[#0277BD] to-[#0091EA] text-white rounded-b-[28px] lg:rounded-3xl px-5 pt-4 pb-8 sm:px-7 relative overflow-hidden">
-        {/* Decorative Globe Motif */}
-        <div className="absolute -right-6 top-8 opacity-25 pointer-events-none">
-          <Globe className="w-48 h-48 stroke-[1]" />
+      {/* Top Atmospheric Banner matching Figma Group_58 */}
+      <section className="bg-gradient-to-br from-[#004E89] via-[#0277BD] to-[#0091EA] text-white rounded-b-[28px] md:rounded-3xl px-4 pt-4 pb-8 sm:px-7 relative overflow-hidden">
+        <div className="absolute -right-6 top-6 opacity-25 pointer-events-none">
+          <Globe className="w-40 h-40 sm:w-48 sm:h-48 stroke-[1]" />
         </div>
 
-        <div className="flex items-center justify-between mb-5 relative z-10">
+        <div className="flex items-center justify-between mb-5 relative z-10 md:hidden">
           <button
             type="button"
             onClick={onOpenDrawer}
             aria-label="Open menu"
-            className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center rounded-xl hover:bg-white/15 lg:hidden"
+            className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center rounded-xl hover:bg-white/15"
           >
             <Menu className="w-7 h-7" />
           </button>
-          <span className="hidden lg:inline text-xs font-semibold text-blue-100">
-            Civic Participation
-          </span>
 
           <button
             type="button"
@@ -70,11 +66,11 @@ export function ActionScreen({
           </button>
         </div>
 
-        <div className="relative z-10 max-w-md space-y-2">
+        <div className="relative z-10 max-w-lg space-y-2 md:py-2">
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">
             Take Action
           </h1>
-          <p className="font-display text-lg font-bold text-white">
+          <p className="font-display text-base sm:text-lg font-bold text-white">
             Be part of the change.
           </p>
           <p className="text-sm text-blue-50 leading-snug">
@@ -83,8 +79,8 @@ export function ActionScreen({
         </div>
       </section>
 
-      {/* Our Actions List */}
-      <section className="px-4 lg:px-0 space-y-4">
+      {/* Our Actions: 1-col Mobile, 2-col Tablet, 3-col Desktop */}
+      <section className="px-3.5 sm:px-6 md:px-0 space-y-4">
         <div>
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2D52]">
             Our Actions
@@ -92,7 +88,7 @@ export function ActionScreen({
           <div className="w-28 h-1.5 rounded-full bg-[#00689D] mt-2" />
         </div>
 
-        <div className="space-y-4 pt-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
           {actions.map((item) => {
             const Icon = item.icon;
             return (
@@ -100,16 +96,16 @@ export function ActionScreen({
                 key={item.title}
                 type="button"
                 onClick={() => onNavigate(item.route)}
-                className="w-full bg-[#D8ECFE] hover:bg-[#CAE3FC] rounded-2xl p-4 sm:p-5 flex items-center gap-4 text-left transition-colors shadow-xs"
+                className="w-full bg-[#D8ECFE] hover:bg-[#CAE3FC] rounded-2xl p-4 sm:p-5 flex items-center lg:flex-col lg:items-start gap-4 text-left transition-colors shadow-xs"
               >
-                <div className="w-16 h-16 rounded-full bg-[#B2D9FB] text-[#00689D] flex items-center justify-center shrink-0">
-                  <Icon className="w-8 h-8 stroke-[2]" />
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#B2D9FB] text-[#00689D] flex items-center justify-center shrink-0">
+                  <Icon className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2]" />
                 </div>
-                <div>
-                  <h3 className="font-display text-xl font-bold text-[#0B2D52]">
+                <div className="min-w-0">
+                  <h3 className="font-display text-lg sm:text-xl font-bold text-[#0B2D52]">
                     {item.title}
                   </h3>
-                  <p className="text-sm text-slate-900 mt-0.5">{item.subtitle}</p>
+                  <p className="text-xs sm:text-sm text-slate-900 mt-0.5">{item.subtitle}</p>
                 </div>
               </button>
             );
